@@ -12,23 +12,30 @@ app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret")
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="eventlet")
 
 
-def broadcast_update(source, stories):
-    serializable = []
+def _serialize(stories):
+    out = []
     for s in stories:
         s = dict(s)
-        s["fetched_at"] = s["fetched_at"].isoformat()
-        serializable.append(s)
-    socketio.emit("update", {"source": source, "data": serializable})
+        dt = s["fetched_at"]
+        # Ensure UTC ISO string with Z suffix so browsers parse it correctly
+        iso = dt.isoformat()
+        if iso.endswith("+00:00"):
+            iso = iso[:-6] + "Z"
+        elif not iso.endswith("Z"):
+            iso += "Z"
+        s["fetched_at"] = iso
+        out.append(s)
+    return out
+
+
+def broadcast_update(source, stories):
+    socketio.emit("update", {"source": source, "data": _serialize(stories)})
 
 
 @socketio.on("connect")
 def on_connect():
     stories = get_stories("hackernews")
-    serializable = []
-    for s in stories:
-        s = dict(s)
-        s["fetched_at"] = s["fetched_at"].isoformat()
-        serializable.append(s)
+    serializable = _serialize(stories)
     socketio.emit("update", {"source": "hackernews", "data": serializable})
 
 

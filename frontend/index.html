@@ -193,9 +193,13 @@
 
   function timeAgo(isoString) {
     const diff = Math.floor((Date.now() - new Date(isoString)) / 1000);
-    if (diff < 60) return `${diff}s ago`;
+    if (diff < 0)    return "just now";
+    if (diff < 60)   return `${diff}s ago`;
     if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-    return `${Math.floor(diff / 3600)}h ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ${Math.floor((diff % 3600) / 60)}m ago`;
+    const d = Math.floor(diff / 86400);
+    const h = Math.floor((diff % 86400) / 3600);
+    return h > 0 ? `${d}d ${h}h ago` : `${d}d ago`;
   }
 
   function renderStories(stories) {

@@ -38,3 +38,23 @@ def get_stories(source, limit=30):
         .sort("score", -1)
         .limit(limit)
     )
+
+
+def add_bookmark(story):
+    """Save a story to bookmarks. No-op if already bookmarked."""
+    db = get_db()
+    db.bookmarks.update_one(
+        {"url": story["url"]},
+        {"$set": story},
+        upsert=True,
+    )
+
+
+def remove_bookmark(url):
+    """Remove a bookmark by URL."""
+    get_db().bookmarks.delete_one({"url": url})
+
+
+def get_bookmarks():
+    """Return all bookmarks, newest first."""
+    return list(get_db().bookmarks.find({}, {"_id": 0}).sort("fetched_at", -1))

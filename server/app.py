@@ -3,7 +3,7 @@ eventlet.monkey_patch()
 
 from flask import Flask, send_from_directory
 from flask_socketio import SocketIO
-from server.db import get_stories
+from server.db import get_stories, add_bookmark, remove_bookmark, get_bookmarks
 from server.scheduler import start as start_scheduler
 import os
 
@@ -32,12 +32,29 @@ def broadcast_update(source, stories):
     socketio.emit("update", {"source": source, "data": _serialize(stories)})
 
 
+def _emit_bookmarks():
+    socketio.emit("bookmarks_update", {"data": _serialize(get_bookmarks())})
+
+
 @socketio.on("connect")
 def on_connect():
     for source in ("hackernews", "github"):
         stories = get_stories(source)
         if stories:
             socketio.emit("update", {"source": source, "data": _serialize(stories)})
+    socketio.emit("bookmarks_update", {"data": _serialize(get_bookmarks())})
+
+
+@socketio.on("bookmark_add")
+def on_bookmark_add(story):
+    add_bookmark(story)
+    _emit_bookmarks()
+
+
+@socketio.on("bookmark_remove")
+def on_bookmark_remove(data):
+    remove_bookmark(data["url"])
+    _emit_bookmarks()
 
 
 @app.route("/")

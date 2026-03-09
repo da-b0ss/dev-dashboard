@@ -22,12 +22,7 @@
       margin-bottom: 24px;
     }
 
-    header h1 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      color: #f8fafc;
-    }
+    header h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.05em; color: #f8fafc; }
 
     #status {
       font-size: 0.75rem;
@@ -45,11 +40,10 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 24px;
+      margin-bottom: 24px;
     }
 
-    @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 
     .panel {
       background: #1e293b;
@@ -74,15 +68,9 @@
       letter-spacing: 0.08em;
     }
 
-    .last-updated {
-      font-size: 0.7rem;
-      color: #475569;
-    }
+    .last-updated { font-size: 0.7rem; color: #475569; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
+    table { width: 100%; border-collapse: collapse; }
 
     thead th {
       padding: 10px 18px;
@@ -104,7 +92,6 @@
 
     tbody tr:last-child { border-bottom: none; }
     tbody tr:hover { background: #243044; }
-
     tbody tr.new-row { animation: flash 1s ease-out; }
 
     @keyframes flash {
@@ -112,18 +99,9 @@
       100% { background: transparent; }
     }
 
-    td {
-      padding: 11px 18px;
-      font-size: 0.85rem;
-      vertical-align: middle;
-    }
+    td { padding: 11px 18px; font-size: 0.85rem; vertical-align: middle; }
 
-    td a {
-      color: #93c5fd;
-      text-decoration: none;
-      line-height: 1.4;
-    }
-
+    td a { color: #93c5fd; text-decoration: none; line-height: 1.4; }
     td a:hover { color: #bfdbfe; text-decoration: underline; }
 
     .score {
@@ -134,12 +112,7 @@
       white-space: nowrap;
     }
 
-    .time {
-      text-align: right;
-      color: #475569;
-      font-size: 0.75rem;
-      white-space: nowrap;
-    }
+    .time { text-align: right; color: #475569; font-size: 0.75rem; white-space: nowrap; }
 
     .lang {
       font-size: 0.7rem;
@@ -148,12 +121,42 @@
       background: #1e3a5f;
       color: #7dd3fc;
       white-space: nowrap;
+      margin-left: 6px;
     }
 
-    .desc {
-      font-size: 0.75rem;
-      color: #64748b;
-      padding-top: 2px;
+    .desc { font-size: 0.75rem; color: #64748b; padding-top: 2px; }
+
+    .bm-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 4px;
+      color: #475569;
+      transition: color 0.2s, transform 0.15s;
+      line-height: 1;
+    }
+
+    .bm-btn:hover { color: #fbbf24; transform: scale(1.2); }
+    .bm-btn.bookmarked { color: #fbbf24; }
+
+    .source-badge {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .source-badge.hackernews { background: #431407; color: #fb923c; }
+    .source-badge.github { background: #1e3a5f; color: #7dd3fc; }
+
+    #bookmarks-empty {
+      text-align: center;
+      padding: 32px;
+      color: #475569;
+      font-size: 0.875rem;
     }
   </style>
 </head>
@@ -165,7 +168,6 @@
 </header>
 
 <div class="grid">
-
   <!-- HackerNews Panel -->
   <div class="panel">
     <div class="panel-header">
@@ -173,15 +175,9 @@
       <span class="last-updated" id="hn-updated"></span>
     </div>
     <table>
-      <thead>
-        <tr>
-          <th>Title</th>
-          <th class="right">Score</th>
-          <th class="right">Updated</th>
-        </tr>
-      </thead>
+      <thead><tr><th></th><th>Title</th><th class="right">Score</th><th class="right">Updated</th></tr></thead>
       <tbody id="hn-body">
-        <tr><td colspan="3" style="text-align:center;padding:40px;color:#475569">Waiting for data...</td></tr>
+        <tr><td colspan="4" style="text-align:center;padding:40px;color:#475569">Waiting for data...</td></tr>
       </tbody>
     </table>
   </div>
@@ -193,25 +189,33 @@
       <span class="last-updated" id="gh-updated"></span>
     </div>
     <table>
-      <thead>
-        <tr>
-          <th>Repo</th>
-          <th class="right">Stars</th>
-          <th class="right">+Today</th>
-        </tr>
-      </thead>
+      <thead><tr><th></th><th>Repo</th><th class="right">Stars</th><th class="right">+Today</th></tr></thead>
       <tbody id="gh-body">
-        <tr><td colspan="3" style="text-align:center;padding:40px;color:#475569">Waiting for data...</td></tr>
+        <tr><td colspan="4" style="text-align:center;padding:40px;color:#475569">Waiting for data...</td></tr>
       </tbody>
     </table>
   </div>
+</div>
 
+<!-- Bookmarks Panel -->
+<div class="panel">
+  <div class="panel-header">
+    <h2>&#9733; Bookmarks</h2>
+    <span class="last-updated" id="bm-count"></span>
+  </div>
+  <table>
+    <thead><tr><th></th><th>Title</th><th class="right">Source</th><th class="right">Score</th></tr></thead>
+    <tbody id="bm-body">
+      <tr><td colspan="4"><div id="bookmarks-empty">No bookmarks yet — click ☆ on any story to save it.</div></td></tr>
+    </tbody>
+  </table>
 </div>
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
   const socket = io();
   const statusEl = document.getElementById("status");
+  let bookmarkedUrls = new Set();
 
   socket.on("connect", () => {
     statusEl.textContent = "Live";
@@ -227,6 +231,14 @@
     if (source === "hackernews") renderHN(data);
     if (source === "github") renderGH(data);
   });
+
+  socket.on("bookmarks_update", ({ data }) => {
+    bookmarkedUrls = new Set(data.map(b => b.url));
+    renderBookmarks(data);
+    refreshBmButtons();
+  });
+
+  // --- Helpers ---
 
   function timeAgo(isoString) {
     const diff = Math.floor((Date.now() - new Date(isoString)) / 1000);
@@ -245,12 +257,44 @@
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function bmBtn(story) {
+    const active = bookmarkedUrls.has(story.url);
+    const data = esc(JSON.stringify(story));
+    return `<button class="bm-btn ${active ? "bookmarked" : ""}"
+      data-url="${esc(story.url)}"
+      data-story='${data}'
+      onclick="toggleBookmark(this)"
+      title="${active ? "Remove bookmark" : "Bookmark"}">${active ? "★" : "☆"}</button>`;
+  }
+
+  function toggleBookmark(btn) {
+    const url = btn.dataset.url;
+    if (bookmarkedUrls.has(url)) {
+      socket.emit("bookmark_remove", { url });
+    } else {
+      const story = JSON.parse(btn.dataset.story);
+      socket.emit("bookmark_add", story);
+    }
+  }
+
+  function refreshBmButtons() {
+    document.querySelectorAll(".bm-btn").forEach(btn => {
+      const active = bookmarkedUrls.has(btn.dataset.url);
+      btn.classList.toggle("bookmarked", active);
+      btn.textContent = active ? "★" : "☆";
+      btn.title = active ? "Remove bookmark" : "Bookmark";
+    });
+  }
+
+  // --- Renderers ---
+
   function renderHN(stories) {
     const tbody = document.getElementById("hn-body");
-    if (!stories || !stories.length) { tbody.innerHTML = "<tr><td colspan='3'>No data.</td></tr>"; return; }
+    if (!stories || !stories.length) { tbody.innerHTML = "<tr><td colspan='4'>No data.</td></tr>"; return; }
     const existing = new Set([...tbody.querySelectorAll("tr[data-url]")].map(r => r.dataset.url));
     tbody.innerHTML = stories.map(s => `
       <tr data-url="${esc(s.url)}" class="${existing.size && !existing.has(s.url) ? "new-row" : ""}">
+        <td style="width:32px">${bmBtn(s)}</td>
         <td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td>
         <td class="score">${s.score}</td>
         <td class="time">${timeAgo(s.fetched_at)}</td>
@@ -260,10 +304,11 @@
 
   function renderGH(repos) {
     const tbody = document.getElementById("gh-body");
-    if (!repos || !repos.length) { tbody.innerHTML = "<tr><td colspan='3'>No data.</td></tr>"; return; }
+    if (!repos || !repos.length) { tbody.innerHTML = "<tr><td colspan='4'>No data.</td></tr>"; return; }
     const existing = new Set([...tbody.querySelectorAll("tr[data-url]")].map(r => r.dataset.url));
     tbody.innerHTML = repos.map(r => `
       <tr data-url="${esc(r.url)}" class="${existing.size && !existing.has(r.url) ? "new-row" : ""}">
+        <td style="width:32px">${bmBtn(r)}</td>
         <td>
           <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
           ${r.language ? `<span class="lang">${esc(r.language)}</span>` : ""}
@@ -273,6 +318,23 @@
         <td class="score" style="color:#4ade80">+${r.stars_today}</td>
       </tr>`).join("");
     document.getElementById("gh-updated").textContent = "Updated " + new Date().toLocaleTimeString();
+  }
+
+  function renderBookmarks(bookmarks) {
+    const tbody = document.getElementById("bm-body");
+    if (!bookmarks || !bookmarks.length) {
+      tbody.innerHTML = '<tr><td colspan="4"><div id="bookmarks-empty">No bookmarks yet — click ☆ on any story to save it.</div></td></tr>';
+      document.getElementById("bm-count").textContent = "";
+      return;
+    }
+    tbody.innerHTML = bookmarks.map(b => `
+      <tr data-url="${esc(b.url)}">
+        <td style="width:32px"><button class="bm-btn bookmarked" data-url="${esc(b.url)}" data-story='${esc(JSON.stringify(b))}' onclick="toggleBookmark(this)" title="Remove bookmark">★</button></td>
+        <td><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.title)}</a></td>
+        <td class="time" style="text-align:right"><span class="source-badge ${esc(b.source)}">${esc(b.source)}</span></td>
+        <td class="score">${b.score}</td>
+      </tr>`).join("");
+    document.getElementById("bm-count").textContent = `${bookmarks.length} saved`;
   }
 </script>
 </body>

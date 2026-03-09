@@ -17,8 +17,8 @@ def _serialize(stories):
     for s in stories:
         s = dict(s)
         dt = s["fetched_at"]
-        # Ensure UTC ISO string with Z suffix so browsers parse it correctly
-        iso = dt.isoformat()
+        # dt may be a datetime object (from fetcher) or already an ISO string (from frontend)
+        iso = dt if isinstance(dt, str) else dt.isoformat()
         if iso.endswith("+00:00"):
             iso = iso[:-6] + "Z"
         elif not iso.endswith("Z"):

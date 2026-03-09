@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: dev-dashboard
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 1 -k eventlet "server.app:app"
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true

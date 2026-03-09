@@ -34,9 +34,10 @@ def broadcast_update(source, stories):
 
 @socketio.on("connect")
 def on_connect():
-    stories = get_stories("hackernews")
-    serializable = _serialize(stories)
-    socketio.emit("update", {"source": "hackernews", "data": serializable})
+    for source in ("hackernews", "github"):
+        stories = get_stories(source)
+        if stories:
+            socketio.emit("update", {"source": source, "data": _serialize(stories)})
 
 
 @app.route("/")

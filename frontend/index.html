@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dev Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: #f8fafc;
+    }
+
+    #status {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #64748b;
+      transition: all 0.3s;
+    }
+
+    #status.connected { background: #14532d; color: #4ade80; }
+    #status.disconnected { background: #450a0a; color: #f87171; }
+
+    .panel {
+      background: #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #162032;
+      border-bottom: 1px solid #334155;
+    }
+
+    .panel-header h2 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    #last-updated {
+      font-size: 0.7rem;
+      color: #475569;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 10px 18px;
+      text-align: left;
+      font-size: 0.7rem;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #1a2638;
+      border-bottom: 1px solid #273549;
+    }
+
+    thead th.right { text-align: right; }
+
+    tbody tr {
+      border-bottom: 1px solid #273549;
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #243044; }
+
+    tbody tr.new-row {
+      animation: flash 1s ease-out;
+    }
+
+    @keyframes flash {
+      0%   { background: #1e3a5f; }
+      100% { background: transparent; }
+    }
+
+    td {
+      padding: 11px 18px;
+      font-size: 0.85rem;
+      vertical-align: middle;
+    }
+
+    td a {
+      color: #93c5fd;
+      text-decoration: none;
+      line-height: 1.4;
+    }
+
+    td a:hover { color: #bfdbfe; text-decoration: underline; }
+
+    .score {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #f97316;
+      font-weight: 600;
+      min-width: 48px;
+    }
+
+    .time {
+      text-align: right;
+      color: #475569;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      min-width: 80px;
+    }
+
+    #empty {
+      text-align: center;
+      padding: 48px;
+      color: #475569;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⬛ Dev Dashboard</h1>
+  <span id="status">Connecting...</span>
+</header>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>HackerNews — Top Stories</h2>
+    <span id="last-updated"></span>
+  </div>
+  <table id="stories-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th class="right">Score</th>
+        <th class="right">Updated</th>
+      </tr>
+    </thead>
+    <tbody id="stories-body">
+      <tr><td colspan="3" id="empty">Waiting for data...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+  const socket = io();
+  const statusEl = document.getElementById("status");
+  const tbody = document.getElementById("stories-body");
+  const lastUpdatedEl = document.getElementById("last-updated");
+
+  socket.on("connect", () => {
+    statusEl.textContent = "Live";
+    statusEl.className = "connected";
+  });
+
+  socket.on("disconnect", () => {
+    statusEl.textContent = "Disconnected";
+    statusEl.className = "disconnected";
+  });
+
+  socket.on("update", ({ source, data }) => {
+    if (source !== "hackernews") return;
+    renderStories(data);
+    lastUpdatedEl.textContent = "Updated " + new Date().toLocaleTimeString();
+  });
+
+  function timeAgo(isoString) {
+    const diff = Math.floor((Date.now() - new Date(isoString)) / 1000);
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    return `${Math.floor(diff / 3600)}h ago`;
+  }
+
+  function renderStories(stories) {
+    if (!stories || stories.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" id="empty">No stories yet.</td></tr>';
+      return;
+    }
+
+    const existing = new Set(
+      [...tbody.querySelectorAll("tr[data-url]")].map(r => r.dataset.url)
+    );
+
+    tbody.innerHTML = stories.map(s => {
+      const isNew = !existing.has(s.url);
+      return `
+        <tr data-url="${escHtml(s.url)}" class="${isNew ? "new-row" : ""}">
+          <td><a href="${escHtml(s.url)}" target="_blank" rel="noopener">${escHtml(s.title)}</a></td>
+          <td class="score">${s.score}</td>
+          <td class="time">${timeAgo(s.fetched_at)}</td>
+        </tr>`;
+    }).join("");
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+</script>
+</body>
+</html>
